@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hackrrr - Secure Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tsparticles@2.9.4/tsparticles.bundle.min.js"></script>
+<style>
+/* GENERAL */
+body, html {margin:0; padding:0; height:100%; font-family:'Press Start 2P', monospace; background:#000; color:#0f0; overflow:hidden; display:flex; justify-content:center; align-items:center;}
+#matrix {position:fixed; top:0; left:0; width:100%; height:100%; z-index:-2;}
+
+/* PASSWORD SCREEN */
+#passwordScreen {position:fixed;width:100%;height:100%;background:rgba(0,0,0,0.9);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;z-index:1000;}
+#passwordInput {padding:15px;font-size:1em;border-radius:5px;border:none;background:#000;color:#0f0;text-align:center;}
+#submitBtn {padding:15px 30px;font-size:1em;border-radius:5px;border:none;margin-top:10px;background:#0f0;color:#000;cursor:pointer;transition:0.3s;}
+#submitBtn:hover {transform:scale(1.1); box-shadow:0 0 20px #0f0,0 0 40px #0f0 inset;}
+#message {margin-top:15px;color:#ff0;font-size:0.8em;}
+
+/* PROFILE SCREEN */
+#profileScreen {display:none;position:fixed;width:100%;height:100%;background:rgba(0,0,0,0.95);flex-direction:column;justify-content:center;align-items:center;text-align:center;z-index:1000;}
+#profileScreen input {padding:10px;margin:5px;border-radius:5px;border:none;background:#000;color:#0f0;text-align:center;}
+#profileScreen button {padding:10px 20px;margin-top:10px;border:none;border-radius:5px;background:#0f0;color:#000;cursor:pointer;}
+
+/* MAIN SITE */
+#mainContent {display:none; width:100%; height:100%; overflow:auto; position:relative;}
+.section {display:none; width:100%; min-height:100%; text-align:center; padding:50px; box-sizing:border-box; position:relative;}
+.section.active {display:block;}
+.container { background-color:rgba(0,0,0,0.85); padding:50px; border-radius:15px; margin:50px auto; width:90%; max-width:1200px; color:#0f0; position:relative;}
+h1.glitch {color:#0f0; font-size:3em; animation: glitch 1s infinite;}
+@keyframes glitch {0%{text-shadow:2px 0 #ff0000,-2px 0 #00ff00;}20%{text-shadow:-2px 0 #ff0000,2px 0 #00ff00;}40%{text-shadow:2px 2px #ff00ff,-2px -2px #00ffff;}60%{text-shadow:-2px 2 #00ffff,2px -2 #ff00ff;}80%{text-shadow:2px 0 #ff0000,-2px 0 #00ff00;}100%{text-shadow:0 0 #0f0;}}
+.nav-buttons{display:flex;justify-content:center;gap:20px;flex-wrap:wrap; margin-bottom:30px;}
+.nav-buttons button{background-color:#0f0;border:none;padding:12px 25px;border-radius:10px;font-weight:bold;cursor:pointer;color:#000;font-size:1em;box-shadow:0 0 10px #0f0,0 0 20px #0f0 inset;transition:all 0.3s;}
+.nav-buttons button:hover{transform:scale(1.1); box-shadow:0 0 20px #0f0,0 0 40px #0f0 inset;}
+footer{text-align:center;padding:20px;background-color:rgba(0,0,0,0.7); color:#0f0; width:100%;}
+
+/* CURRENCY */
+#balance {color:#0f0; font-size:2em; text-shadow:0 0 10px #0f0,0 0 20px #0f0;margin:10px 0;}
+#redeemBtn {padding:10px 20px; border-radius:5px; border:none; background:#0f0; color:#000; cursor:pointer; margin-left:10px;}
+#redeemBtn:hover {transform:scale(1.1);}
+
+/* HACKING TOOLS GRID */
+.tool-grid {display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:20px;}
+.tool-card {background:rgba(0,0,0,0.8); padding:15px; border-radius:10px; text-align:center; cursor:pointer; transition:0.3s;}
+.tool-card:hover {background:rgba(0,255,0,0.2);}
+.tool-card a {color:#0f0; text-decoration:none;}
+</style>
+</head>
+<body>
+
+<!-- MATRIX BACKGROUND -->
+<canvas id="matrix"></canvas>
+
+<!-- PASSWORD SCREEN -->
+<div id="passwordScreen">
+  <h1>HACKRRR ACCESS TERMINAL</h1>
+  <p>Enter Password:</p>
+  <input type="password" id="passwordInput" placeholder="Enter password">
+  <button id="submitBtn">ENTER</button>
+  <p id="message"></p>
+</div>
+
+<!-- PROFILE SCREEN -->
+<div id="profileScreen">
+  <h2>Create Profile</h2>
+  <input type="text" id="username" placeholder="Enter Name"><br>
+  <input type="text" id="phone" placeholder="Enter Phone"><br>
+  <button id="sendOTP">Send OTP</button>
+  <p id="otpMessage"></p>
+  <div id="otpVerify" style="display:none;">
+    <input type="text" id="otpInput" placeholder="Enter OTP"><br>
+    <button id="verifyOTP">Verify OTP</button>
+    <p id="verifyMessage"></p>
+  </div>
+</div>
+
+<!-- MAIN SITE -->
+<div id="mainContent">
+
+<div id="tsparticles"></div>
+
+<!-- HOME -->
+<div class="section active" id="home">
+  <div class="container">
+    <h1 class="glitch">HACKRRR</h1>
+    <div class="nav-buttons">
+      <button onclick="showSection('home')">Home</button>
+      <button onclick="showSection('about')">About</button>
+      <button onclick="showSection('contact')">Contact</button>
+      <button onclick="showSection('currency')">NeoCoin</button>
+      <button onclick="showSection('tools')">Hacker Tools</button>
+    </div>
+    <p>Your Balance: <span id="balance">55 NEO</span></p>
+    <input type="text" id="codeInput" placeholder="Enter code">
+    <button id="redeemBtn">Redeem</button>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="section" id="about">
+  <div class="container">
+    <h2>About Hackrrr</h2>
+    <p>Interactive hacker-style web with currency, tools marketplace, and neon matrix effects.</p>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="section" id="contact">
+  <div class="container">
+    <h2>Contact</h2>
+    <p>Name: Hackrr<br>Email: daiml1043@gmail.com<br>Phone: 9066632039</p>
+  </div>
+</div>
+
+<!-- CURRENCY -->
+<div class="section" id="currency">
+  <div class="container">
+    <h2>NeoCoin</h2>
+    <p>Balance: <span id="balanceCurrency">55 NEO</span></p>
+    <input type="text" id="currencyCode" placeholder="Enter code">
+    <button id="currencyRedeem">Redeem</button>
+    <p id="currencyMessage"></p>
+  </div>
+</div>
+
+<!-- TOOLS MARKET -->
+<div class="section" id="tools">
+  <div class="container">
+    <h2>Free Hacker Tools</h2>
+    <div class="tool-grid" id="toolGrid"></div>
+  </div>
+</div>
+
+<footer>&copy; 2025 Hackrrr</footer>
+</div>
+
+<script>
+/* MATRIX RAIN */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+const letters = "01".split("");
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = Array(columns).fill(1);
+function draw(){ctx.fillStyle="rgba(0,0,0,0.05)";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#0f0";ctx.font=fontSize+"px monospace";drops.forEach((y,i)=>{ctx.fillText(letters[Math.floor(Math.random()*letters.length)],i*fontSize,y*fontSize);if(y*fontSize>canvas.height&&Math.random()>0.975){drops[i]=0;}drops[i]++;});}
+setInterval(draw,50);
+
+/* PASSWORD & PROFILE */
+const password = "mango is on the tree";
+const passwordInput = document.getElementById('passwordInput');
+const submitBtn = document.getElementById('submitBtn');
+submitBtn.addEventListener('click',()=>{if(passwordInput.value===password){document.getElementById('passwordScreen').style.display="none";document.getElementById('profileScreen').style.display="flex";}else{document.getElementById('message').textContent="ACCESS DENIED!";passwordInput.value="";}});
+passwordInput.addEventListener('keypress',e=>{if(e.key==='Enter')submitBtn.click();});
+
+const sendOTP = document.getElementById('sendOTP');
+sendOTP.addEventListener('click',()=>{
+  const name = document.getElementById('username').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  if(name && phone){
+    window.generatedOTP = Math.floor(100000+Math.random()*900000);
+    document.getElementById('otpMessage').textContent="OTP Sent! (Demo: "+window.generatedOTP+")";
+    document.getElementById('otpVerify').style.display="block";
+  }else{document.getElementById('otpMessage').textContent="Enter Name and Phone";}
+});
+
+document.getElementById('verifyOTP').addEventListener('click',()=>{
+  const otpInput = document.getElementById('otpInput').value.trim();
+  if(otpInput==window.generatedOTP){
+    document.getElementById('profileScreen').style.display="none";
+    document.getElementById('mainContent').style.display="block";
+  }else{document.getElementById('verifyMessage').textContent="Incorrect OTP!";}
+});
+
+/* SECTIONS */
+function showSection(id){
+  document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* NEOCOIN */
+let balance = 55;
+const balanceDisplay = document.getElementById('balance');
+const codeInput = document.getElementById('codeInput');
+const redeemBtn = document.getElementById('redeemBtn');
+redeemBtn.addEventListener('click',()=>{
+  if(codeInput.value.trim()==="carrot^"){balance+=100; balanceDisplay.textContent=balance+" NEO";}else{alert("Invalid code!");}
+  codeInput.value="";
+});
+
+/* TOOLS MARKET */
+const toolGrid = document.getElementById('toolGrid');
+const tools = [];
+for(let i=1;i<=1000;i++){
+  tools.push({name:"Hacker Tool "+i,url:"https://www.google.com/search?q=hacking+tool+"+i});
+}
+tools.forEach(tool=>{
+  const div = document.createElement('div');
+  div.className="tool-card";
+  div.innerHTML='<a href="'+tool.url+'" target="_blank">'+tool.name+'</a>';
+  toolGrid.appendChild(div);
+});
+
+/* tsParticles */
+tsParticles.load("tsparticles",{fullScreen:{enable:false},particles:{number:{value:0},color:{value:"#0f0"},shape:{type:"circle"},opacity:{value:1},size:{value:3},move:{enable:true,speed:4,direction:"none",outModes:"destroy"}},interactivity:{events:{onHover:{enable:true,mode:"trail"},onClick:{enable:true,mode:"push"}},modes:{trail:{delay:0.1,quantity:3,particles:{size:3,color:"#0f0",opacity:0.8}},push:{quantity:5}}},detectRetina:true,background:{color:"transparent"}});
+</script>
+</body>
+</html>
